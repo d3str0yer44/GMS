@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admissions | Genuine Minds School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===============================
+   RESET + BASE
+================================ */
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Poppins",sans-serif;
+}
+
+body{
+  background:#000;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* ===============================
+   VIDEO BACKGROUND
+================================ */
+.bg-video{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:-2;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+  z-index:-1;
+}
+
+/* ===============================
+   HEADER
+================================ */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  padding:20px 60px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  backdrop-filter:blur(10px);
+  background:rgba(0,0,0,0.5);
+  z-index:10;
+}
+
+header h1{
+  font-size:26px;
+  letter-spacing:1px;
+}
+
+header a{
+  color:#00b7ff;
+  text-decoration:none;
+  font-weight:500;
+}
+
+/* ===============================
+   MAIN CONTAINER
+================================ */
+.main{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding-top:80px;
+}
+
+/* ===============================
+   CARD
+================================ */
+.card{
+  width:900px;
+  max-width:95%;
+  background:rgba(15,15,15,0.75);
+  border-radius:20px;
+  padding:40px;
+  box-shadow:0 0 40px rgba(0,183,255,0.15);
+  backdrop-filter:blur(18px);
+  animation:fadeUp 1.2s ease forwards;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(40px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+.card h2{
+  font-size:38px;
+  margin-bottom:10px;
+}
+
+.card p{
+  opacity:0.85;
+  margin-bottom:30px;
+}
+
+/* ===============================
+   GOOGLE LOGIN MOCK
+================================ */
+.google-box{
+  border:1px solid #222;
+  border-radius:14px;
+  padding:25px;
+  margin-bottom:30px;
+  background:rgba(0,0,0,0.4);
+}
+
+.google-box h3{
+  margin-bottom:10px;
+}
+
+.google-box input{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  font-size:16px;
+  margin-top:10px;
+}
+
+.google-btn{
+  margin-top:15px;
+  width:100%;
+  padding:14px;
+  background:#00b7ff;
+  color:#000;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.google-btn:hover{
+  background:#4dd2ff;
+}
+
+/* ===============================
+   FORM
+================================ */
+form{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+form input, form select{
+  padding:14px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  font-size:15px;
+}
+
+.full{
+  grid-column:1/3;
+}
+
+.submit-btn{
+  grid-column:1/3;
+  padding:16px;
+  border:none;
+  border-radius:14px;
+  font-size:17px;
+  background:#00b7ff;
+  color:#000;
+  cursor:pointer;
+  font-weight:700;
+}
+
+.submit-btn:hover{
+  background:#4dd2ff;
+}
+
+/* ===============================
+   SUCCESS BOX
+================================ */
+.success{
+  display:none;
+  margin-top:30px;
+  padding:25px;
+  border-radius:14px;
+  background:rgba(0,183,255,0.12);
+  border:1px solid rgba(0,183,255,0.3);
+}
+
+.success h3{
+  margin-bottom:10px;
+}
+
+.success span{
+  color:#00b7ff;
+  font-weight:600;
+}
+
+/* ===============================
+   ERROR
+================================ */
+.error{
+  color:#ff4d4d;
+  margin-top:10px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<video class="bg-video" autoplay muted loop playsinline>
+  <source src="bg6.mp4" type="video/mp4">
+</video>
+<div class="overlay"></div>
+
+<header>
+  <h1>Genuine Minds School</h1>
+  <a href="index.html">← Back to Home</a>
+</header>
+
+<div class="main">
+  <div class="card">
+
+    <h2>Apply for Admission</h2>
+    <p>Secure your future at Genuine Minds School. One admission per Google account.</p>
+
+    <!-- GOOGLE LOGIN -->
+    <div class="google-box">
+      <h3>Verify Google Account</h3>
+      <input type="email" id="googleEmail" placeholder="Enter Google Email">
+      <button class="google-btn" onclick="verifyGoogle()">Verify Google Account</button>
+      <div class="error" id="googleError"></div>
+    </div>
+
+    <!-- FORM -->
+    <form id="admissionForm" style="display:none;">
+      <input type="text" placeholder="Student Full Name" required>
+      <input type="number" placeholder="Age" required>
+      <input type="text" placeholder="Parent / Guardian Name" required>
+      <input type="tel" placeholder="Contact Number" required>
+      <select required>
+        <option value="">Select Grade</option>
+        <option>Nursery</option>
+        <option>Primary</option>
+        <option>Middle School</option>
+        <option>High School</option>
+      </select>
+      <select required>
+        <option value="">Academic Year</option>
+        <option>2025–26</option>
+        <option>2026–27</option>
+      </select>
+
+      <input class="full" type="text" placeholder="Residential Address" required>
+
+      <button class="submit-btn" type="submit">Submit Admission</button>
+    </form>
+
+    <!-- SUCCESS -->
+    <div class="success" id="successBox">
+      <h3>Admission Submitted Successfully</h3>
+      <p>Your login credentials for future use:</p>
+      <p>Login ID: <span id="loginId"></span></p>
+      <p>Temporary Password: <span id="password"></span></p>
+      <p>Please save these details for the Fees & Portal login.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let verifiedEmail = "";
+
+function verifyGoogle(){
+  const email = document.getElementById("googleEmail").value.trim();
+  const error = document.getElementById("googleError");
+
+  if(!email.endsWith("@gmail.com")){
+    error.textContent = "Please use a valid Google (gmail.com) account.";
+    return;
+  }
+
+  if(localStorage.getItem("admission_"+email)){
+    error.textContent = "Admission already submitted using this Google account.";
+    return;
+  }
+
+  error.textContent = "";
+  verifiedEmail = email;
+  document.getElementById("admissionForm").style.display="grid";
+}
+
+document.getElementById("admissionForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const loginId = "GMS" + Math.floor(100000 + Math.random()*900000);
+  const password = Math.random().toString(36).slice(-8);
+
+  localStorage.setItem("admission_"+verifiedEmail,JSON.stringify({
+    loginId,
+    password
+  }));
+
+  document.getElementById("loginId").textContent = loginId;
+  document.getElementById("password").textContent = password;
+  document.getElementById("successBox").style.display="block";
+  this.style.display="none";
+});
+</script>
+
+</body>
+</html>

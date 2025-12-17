@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Faculty & Departments — Genuine Minds School</title>
+
+<!--
+  MASTERPIECE TEACHERS PAGE
+  - Single file
+  - No page scroll (table scrolls)
+  - bg5.mp4 video background
+  - 6 Departments, 10 teachers each
+  - Deep interaction, no filler
+-->
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= ROOT ================= */
+:root{
+  --glass:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.08);
+  --text:#eaf2ff;
+  --muted:#9fb0c9;
+  --accent:#2aa8ff;
+  --accent2:#7a6cff;
+  --radius:14px;
+  --ease:cubic-bezier(.2,.9,.2,1);
+}
+
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  overflow:hidden; /* PAGE DOES NOT SCROLL */
+}
+
+h1,h2,h3{font-family:"Space Grotesk",Inter}
+a{text-decoration:none;color:inherit}
+
+/* ================= VIDEO BG ================= */
+#bg{
+  position:fixed;inset:0;
+  width:100%;height:100%;object-fit:cover;
+  z-index:-10;
+}
+.bg-overlay{
+  position:fixed;inset:0;
+  background:linear-gradient(180deg,rgba(3,6,12,.35),rgba(3,6,12,.75));
+  z-index:-9;
+}
+
+/* ================= HEADER ================= */
+header{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 40px);max-width:1300px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;
+  border-radius:var(--radius);
+  background:rgba(10,14,24,.55);
+  border:1px solid var(--border);
+  backdrop-filter:blur(14px);
+  z-index:50;
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.brand img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+nav{display:flex;gap:14px}
+nav a{padding:8px 12px;border-radius:10px;font-weight:600;color:var(--muted)}
+nav a:hover{background:rgba(255,255,255,.05);color:var(--text)}
+
+/* ================= LAYOUT ================= */
+main{
+  position:absolute;inset:0;
+  padding-top:96px;
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:20px;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar{
+  margin-left:20px;
+  padding:18px;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+  border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  display:flex;flex-direction:column;gap:14px;
+}
+
+.sidebar h2{margin:0 0 6px;font-size:18px}
+.dept{
+  padding:12px 14px;
+  border-radius:12px;
+  cursor:pointer;
+  border:1px solid transparent;
+  color:var(--muted);
+  transition:all .35s var(--ease);
+}
+.dept:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.dept.active{
+  background:linear-gradient(90deg,rgba(42,168,255,.25),rgba(122,108,255,.18));
+  border-color:rgba(42,168,255,.4);
+  color:#fff;
+}
+
+/* ================= CONTENT ================= */
+.content{
+  margin-right:20px;
+  padding:22px;
+  border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  border:1px solid var(--border);
+  backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;
+}
+
+.content h1{margin:0 0 6px;font-size:28px}
+.content p{margin:0 0 14px;color:var(--muted);max-width:70ch}
+
+/* ================= TABLE ================= */
+.table-wrap{
+  flex:1;
+  overflow-y:auto; /* ONLY TABLE SCROLLS */
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.table-wrap::-webkit-scrollbar{width:10px}
+.table-wrap::-webkit-scrollbar-thumb{
+  background:linear-gradient(var(--accent),var(--accent2));
+  border-radius:10px
+}
+
+.table{
+  width:100%;border-collapse:collapse;
+}
+
+.table thead{
+  position:sticky;top:0;z-index:5;
+  background:rgba(6,10,18,.95);
+}
+
+.table th,.table td{
+  padding:14px 16px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.table th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9c7dd}
+
+.table tbody tr{
+  transition:background .25s ease,transform .25s ease;
+}
+
+.table tbody tr:hover{
+  background:rgba(255,255,255,.05);
+  transform:scale(1.01);
+}
+
+.teacher-name{font-weight:700}
+.badge{
+  display:inline-block;padding:4px 8px;border-radius:999px;
+  font-size:12px;font-weight:700;
+  background:rgba(42,168,255,.18);color:#cfeaff
+}
+
+/* ================= FOOTER ================= */
+footer{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+  color:var(--muted);font-size:13px
+}
+
+/* ================= REDUCE MOTION ================= */
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<video id="bg" autoplay muted loop playsinline>
+  <source src="bg5.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+
+<header>
+  <div class="brand">
+    <img src="campus.jpg" alt="logo">
+    Genuine Minds School
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="teachers.html" >Labs</a>
+    <a href="labs.html">Campus</a>
+    <a href="campus.html">Pay Fees</a>
+  </nav>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <h2>Departments</h2>
+    <div class="dept active" data-dept="academic">Academic Affairs</div>
+    <div class="dept" data-dept="arts">Arts & Culture</div>
+    <div class="dept" data-dept="stem">STEM & Robotics</div>
+    <div class="dept" data-dept="humanities">Humanities & Social Sciences</div>
+    <div class="dept" data-dept="wellbeing">Wellbeing, Sports & Movement</div>
+    <div class="dept" data-dept="library">Library, Media & Archives</div>
+  </aside>
+
+  <section class="content">
+    <h1 id="deptTitle">Academic Affairs</h1>
+    <p id="deptDesc">Leadership and instructional backbone of the school, ensuring academic excellence across all grades.</p>
+
+    <div class="table-wrap">
+      <table class="table" id="table"></table>
+    </div>
+  </section>
+</main>
+
+<footer>© Genuine Minds School — Faculty Directory</footer>
+
+<script>
+/* ================= DATA ================= */
+const departments={
+  academic:{
+    title:"Academic Affairs",
+    desc:"Leadership and instructional backbone of the school, ensuring academic excellence across all grades.",
+    teachers:[
+      ["Dr. Arvind Mehta","Principal","Education Leadership","Lead"],
+      ["Neha Kapoor","Vice Principal","Curriculum Design","Senior"],
+      ["Rohit Sharma","Academic Coordinator","Assessment","Senior"],
+      ["Anjali Verma","Head Teacher","Primary Education","Mentor"],
+      ["Suresh Iyer","Exam Controller","Evaluation","Senior"],
+      ["Kavita Nair","Instruction Coach","Pedagogy","Mentor"],
+      ["Amit Bansal","Subject Advisor","STEM","Mentor"],
+      ["Pooja Malhotra","Quality Lead","Academic Review","Senior"],
+      ["Rahul Khanna","Teacher Trainer","Professional Dev","Mentor"],
+      ["Sunita Rao","Learning Analyst","Student Growth","Senior"]
+    ]
+  },
+  arts:{
+    title:"Arts & Culture",
+    desc:"Creative expression, heritage, performance and visual arts.",
+    teachers:[
+      ["Meera Joshi","Visual Arts","Painting","Mentor"],
+      ["Karan Patel","Music","Vocal & Theory","Senior"],
+      ["Ritika Sen","Dance","Classical","Senior"],
+      ["Aditya Bose","Drama","Stagecraft","Mentor"],
+      ["Nisha Kulkarni","Craft","Design","Lead"],
+      ["Sahil Arora","Photography","Media Arts","Mentor"],
+      ["Anu Pillai","Cultural Studies","Heritage","Senior"],
+      ["Varun Sethi","Instruments","Percussion","Mentor"],
+      ["Priya Menon","Choir","Harmony","Senior"],
+      ["Ramesh Dutt","Fine Arts","Sculpture","Mentor"]
+    ]
+  },
+  stem:{
+    title:"STEM & Robotics",
+    desc:"Science, technology, engineering, mathematics and innovation labs.",
+    teachers:[
+      ["Dr. Sameer Jain","Physics","Applied Mechanics","Lead"],
+      ["Isha Gupta","Chemistry","Organic","Senior"],
+      ["Nikhil Verma","Mathematics","Algebra","Mentor"],
+      ["Riya Choudhary","Biology","Life Sciences","Senior"],
+      ["Aman Singh","Robotics","Automation","Lead"],
+      ["Deepak Yadav","AI Basics","Programming","Mentor"],
+      ["Sonal Mishra","STEM Lab","Experiments","Senior"],
+      ["Prateek Saxena","Electronics","Circuits","Mentor"],
+      ["Komal Arora","Data Science","Statistics","Senior"],
+      ["Harsh Patel","Coding","Python","Mentor"]
+    ]
+  },
+  humanities:{
+    title:"Humanities & Social Sciences",
+    desc:"History, civics, geography, philosophy and global awareness.",
+    teachers:[
+      ["Dr. Vinay Rao","History","World History","Lead"],
+      ["Shalini Das","Civics","Governance","Senior"],
+      ["Aakash Roy","Geography","Physical","Mentor"],
+      ["Neelam Kaur","Psychology","Behavioral","Senior"],
+      ["Manoj Tiwari","Economics","Micro & Macro","Mentor"],
+      ["Pallavi Shah","Sociology","Culture","Senior"],
+      ["Ritu Aggarwal","Political Science","Democracy","Mentor"],
+      ["Sandeep Kulkarni","Philosophy","Ethics","Senior"],
+      ["Ankit Sharma","Global Studies","International","Mentor"],
+      ["Bhavna Joshi","Public Speaking","Communication","Senior"]
+    ]
+  },
+  wellbeing:{
+    title:"Wellbeing, Sports & Movement",
+    desc:"Physical education, mental wellbeing and holistic health.",
+    teachers:[
+      ["Coach Raj Malhotra","Sports","Athletics","Lead"],
+      ["Neha Sood","Yoga","Mindfulness","Senior"],
+      ["Arjun Gill","Football","Team Sports","Mentor"],
+      ["Simran Kaur","Dance Fitness","Movement","Senior"],
+      ["Mohit Rana","Martial Arts","Self Defense","Mentor"],
+      ["Dr. Pankaj Verma","Wellbeing","Counseling","Lead"],
+      ["Irene D'Souza","Health","Nutrition","Senior"],
+      ["Kabir Khan","Basketball","Coaching","Mentor"],
+      ["Alisha Mehta","Meditation","Focus","Senior"],
+      ["Rohini Desai","Physio","Mobility","Mentor"]
+    ]
+  },
+  library:{
+    title:"Library, Media & Archives",
+    desc:"Knowledge resources, research guidance and digital literacy.",
+    teachers:[
+      ["Dr. Alok Banerjee","Chief Librarian","Research","Lead"],
+      ["Smita Nair","Media Studies","Digital","Senior"],
+      ["Rohan Kulkarni","Archives","Preservation","Mentor"],
+      ["Anjali Deshpande","Information Sci","Cataloging","Senior"],
+      ["Kunal Verma","Journalism","Writing","Mentor"],
+      ["Farah Khan","Media Lab","Production","Senior"],
+      ["Suresh Pillai","Documentation","Records","Mentor"],
+      ["Tanya Arora","Literature","Reading","Senior"],
+      ["Irfan Sheikh","Digital Literacy","Research Tools","Mentor"],
+      ["Mehul Shah","Knowledge Mgmt","Systems","Senior"]
+    ]
+  }
+};
+
+/* ================= RENDER ================= */
+const table=document.getElementById('table');
+const title=document.getElementById('deptTitle');
+const desc=document.getElementById('deptDesc');
+
+function render(dept){
+  const d=departments[dept];
+  title.textContent=d.title;
+  desc.textContent=d.desc;
+
+  table.innerHTML=`
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Specialization</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${d.teachers.map(t=>`
+        <tr>
+          <td class="teacher-name">${t[0]}</td>
+          <td>${t[1]}</td>
+          <td>${t[2]}</td>
+          <td><span class="badge">${t[3]}</span></td>
+        </tr>
+      `).join('')}
+    </tbody>`;
+}
+
+render('academic');
+
+/* ================= EVENTS ================= */
+document.querySelectorAll('.dept').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.dept').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    render(b.dataset.dept);
+  };
+});
+</script>
+
+</body>
+</html>

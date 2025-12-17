@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GENUINE MINDS SCHOOL — Premium Futuristic Campus</title>
+
+<!-- Put assets in same folder: bg.mp4, campus.jpg, campus-1.jpg ... -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ========= DARK PREMIUM THEME =========
+   - Glass header (transparent)
+   - Neon-blue apply button
+   - Video background visible behind elements
+   - Clean layout + improved animations
+*/
+
+/* Root variables (dark-focused) */
+:root{
+  --bg-900: #05060a;           /* page background */
+  --panel-850: rgba(10,12,18,0.62);
+  --glass-weak: rgba(255,255,255,0.04);
+  --glass-strong: rgba(255,255,255,0.06);
+  --muted: #9aa4b2;
+  --text: #e9eef8;
+  --accent-blue: #28a8ff;      /* neon blue */
+  --accent-blue-strong: #0ea5ff;
+  --accent-violet: #9a6bff;
+  --glass-border: rgba(255,255,255,0.06);
+  --card-shadow: 0 10px 40px rgba(2,6,23,0.6);
+  --radius: 14px;
+  --maxW: 1200px;
+  --ease: cubic-bezier(.18,.9,.3,1);
+  --glass-blur: 10px;
+}
+
+/* Base reset */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg-900);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial;-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+
+/* Video background full bleed */
+:root { --video-z: -10; }
+#bg {
+  position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:var(--video-z);
+  filter: contrast(1.03) saturate(1.05);
+  -webkit-transform:translateZ(0);
+}
+/* subtle dark overlay to improve contrast while preserving video */
+.bg-tint {
+  position:fixed;inset:0;z-index:calc(var(--video-z) + 1);
+  background: linear-gradient(180deg, rgba(4,6,10,0.35), rgba(4,6,10,0.6));
+  pointer-events:none;
+}
+
+/* ambient canvas for soft shapes layered above video but below content */
+#ambient {
+  position:fixed;inset:0;z-index:calc(var(--video-z) + 2);pointer-events:none;mix-blend-mode:screen;opacity:0.35;
+}
+
+/* layout container */
+.container{max-width:var(--maxW);margin:0 auto;padding:28px;}
+
+/* ===== GLASS HEADER =====
+   Transparent glass header sits above the video and shows it through.
+   Use backdrop-filter + semi-transparent background and border.
+*/
+.header {
+  position:fixed;left:50%;top:20px;transform:translateX(-50%);
+  width:calc(100% - 48px);max-width:var(--maxW);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;border-radius:14px;
+  background: linear-gradient(180deg, rgba(8,10,15,0.26), rgba(6,8,12,0.18));
+  border: 1px solid rgba(255,255,255,0.04);
+  box-shadow: 0 6px 30px rgba(2,6,23,0.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.05);
+  z-index:40;
+  transition: transform .36s var(--ease), box-shadow .36s var(--ease);
+}
+.header.compact { transform: translateX(-50%) translateY(-8px) scale(.995); box-shadow: 0 4px 20px rgba(2,6,23,0.45); }
+
+/* brand / logo */
+.brand { display:flex; align-items:center; gap:12px; }
+.brand .logo {
+  width:54px; height:54px; border-radius:12px; overflow:hidden; flex:0 0 54px; display:grid; place-items:center;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.brand .logo img { width:100%; height:100%; object-fit:cover; display:block; }
+
+/* nav */
+.nav { display:flex; gap:14px; align-items:center; }
+.nav a { color:var(--text); padding:8px 10px; border-radius:10px; font-weight:600; font-size:15px; opacity:0.95;
+  transition: all .22s var(--ease); }
+.nav a:hover { transform: translateY(-3px); background: rgba(255,255,255,0.02); box-shadow: 0 8px 30px rgba(2,6,23,0.6); }
+
+/* responsive menu trigger */
+.hb { display:none; background: rgba(255,255,255,0.02); padding:8px; border-radius:10px; cursor:pointer; }
+@media (max-width:960px){
+  .nav{ display:none; }
+  .hb{ display:block; }
+}
+
+/* APPLY BUTTON (neon-blue) */
+.apply-btn {
+  display:inline-grid; place-items:center; gap:8px;
+  padding:10px 16px; border-radius:12px; font-weight:800; cursor:pointer;
+  background: linear-gradient(180deg, rgba(6,12,18,0.9), rgba(6,12,18,0.85));
+  color: white; border: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 0 6px 30px rgba(3,9,25,0.6), 0 0 18px rgba(40,168,255,0.06), 0 0 60px rgba(40,168,255,0.06);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease), filter .18s ease;
+  position:relative; overflow:visible;
+}
+.apply-btn::after {
+  content:""; position:absolute; inset:-6px; border-radius:14px; pointer-events:none;
+  background: radial-gradient(closest-side, rgba(40,168,255,0.12), rgba(40,168,255,0.02));
+  filter: blur(14px); opacity:0.95;
+}
+.apply-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 50px rgba(3,9,25,0.65), 0 0 40px rgba(40,168,255,0.18); }
+.apply-btn:active { transform: translateY(-1px) scale(.995); }
+.apply-btn:focus { outline: 3px solid rgba(14,165,255,0.14); outline-offset:3px; }
+
+/* apply button small accent stripe */
+.apply-btn .neon {
+  display:inline-block; height:8px; width:8px; border-radius:50%;
+  background: linear-gradient(180deg, var(--accent-blue), var(--accent-blue-strong));
+  box-shadow: 0 0 10px rgba(14,165,255,0.9);
+}
+
+/* ===== HERO ===== */
+.hero {
+  display:grid; grid-template-columns: 1fr 420px; gap:28px;
+  align-items:center; min-height:92vh; padding:120px 22px 40px;
+  position:relative; z-index:20; /* make sure content sits above ambient */
+}
+@media (max-width:980px){ .hero{ grid-template-columns:1fr; padding:100px 18px 36px; } }
+
+.hero-left { max-width:780px; }
+.hero-eyebrow { display:inline-block; padding:8px 12px; border-radius:999px; background: rgba(14,165,255,0.08); color:var(--accent-blue-strong); font-weight:700; font-size:13px; }
+.hero-title {
+  margin:12px 0 12px; font-family:"Space Grotesk", system-ui; font-size:48px; line-height:1.02;
+  background: linear-gradient(90deg, #fff, #cfeaff); -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow: 0 6px 30px rgba(2,6,23,0.6);
+}
+@media (max-width:700px){ .hero-title{ font-size:34px } }
+.hero-sub { color:var(--muted); font-size:15px; max-width:62ch; margin-bottom:18px; }
+
+/* hero controls */
+.hero-buttons { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.btn-ghost {
+  padding:10px 14px; border-radius:10px; background: transparent;
+  border:1px solid rgba(255,255,255,0.04); color:var(--text); cursor:pointer;
+  transition: all .18s var(--ease);
+}
+.btn-ghost:hover { transform: translateY(-3px); background: rgba(255,255,255,0.02); }
+
+/* right card — glassy */
+.hero-card {
+  border-radius:14px; overflow:hidden; padding:14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(8px) saturate(1.05);
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+}
+.hero-card img { width:100%; height:260px; object-fit:cover; border-radius:10px; display:block; }
+.hero-card h3 { margin:12px 0 6px; color:var(--text); font-size:18px; }
+.hero-card p { color:var(--muted); font-size:14px; }
+
+/* small stat chips */
+.stat-chip {
+  display:inline-block; padding:10px 12px; border-radius:10px; font-weight:800; min-width:110px;
+  text-align:center; background: linear-gradient(90deg, rgba(40,168,255,0.06), rgba(154,107,255,0.04));
+  color:var(--text);
+}
+
+/* ===== FEATURES GRID ===== */
+.features { padding:0 22px; margin-top:28px; }
+.feature-grid { display:grid; grid-template-columns: repeat(3,1fr); gap:18px; margin-top:18px; }
+@media (max-width:1100px){ .feature-grid { grid-template-columns: repeat(2,1fr) } }
+@media (max-width:680px){ .feature-grid { grid-template-columns:1fr } }
+
+.feature {
+  padding:18px; border-radius:12px; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));
+  border:1px solid rgba(255,255,255,0.03); box-shadow: 0 8px 28px rgba(2,6,23,0.6);
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), background .28s var(--ease);
+}
+.feature:hover { transform: translateY(-10px); box-shadow: 0 22px 60px rgba(2,6,23,0.7); background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008)); }
+.feature h4 { margin:6px 0 8px; color:var(--text); }
+.feature p { color:var(--muted); font-size:14px; }
+
+/* ===== CARDS / GALLERY ===== */
+.cards { display:grid; grid-template-columns: repeat(3,1fr); gap:18px; padding:0 22px; margin-top:28px; }
+@media (max-width:1100px){ .cards{ grid-template-columns: repeat(2,1fr) } }
+@media (max-width:720px){ .cards{ grid-template-columns:1fr } }
+
+.card {
+  border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.03);
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008));
+  transition: transform .28s var(--ease), box-shadow .28s var(--ease), opacity .28s;
+  cursor:pointer; box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+}
+.card .media { height:180px; overflow:hidden; background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.02)); }
+.card .media img { width:100%; height:100%; object-fit:cover; display:block; transition: transform .9s cubic-bezier(.2,.9,.2,1); }
+.card:hover { transform: translateY(-12px); box-shadow: 0 30px 90px rgba(2,6,23,0.75); }
+.card:hover .media img { transform: scale(1.06) rotate(-0.2deg); }
+
+/* gallery */
+.gallery-grid { display:grid; grid-template-columns: 2fr 1fr; gap:12px; margin-top:18px; }
+.gallery-grid .big { height:360px; overflow:hidden; border-radius:12px; }
+.gallery-grid .small-grid { display:grid; grid-template-rows:1fr 1fr; gap:12px; }
+@media (max-width:900px){ .gallery-grid{ grid-template-columns:1fr } .gallery-grid .big{ height:240px } }
+
+/* timeline panels */
+.timeline { display:flex; gap:18px; padding:0 22px; margin-top:28px; flex-wrap:wrap; }
+.timeline .panel { flex:1; min-width:260px; border-radius:12px; padding:16px; border:1px solid rgba(255,255,255,0.03); background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); box-shadow: 0 10px 30px rgba(2,6,23,0.6); }
+.timeline .panel h4 { margin:6px 0 8px; color:var(--text) }
+.timeline .panel p { color:var(--muted) }
+
+/* testimonials slider */
+.test-wrap { border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.03); box-shadow: 0 12px 36px rgba(2,6,23,0.6); overflow:hidden; background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); }
+.slides { display:flex; transition: transform .6s var(--ease); will-change: transform; }
+.slide { min-width:100%; padding:14px; display:flex; gap:12px; align-items:center; }
+.face { width:84px; height:84px; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,0.03); }
+.face img { width:100%; height:100%; object-fit:cover; display:block; }
+.dot { width:10px; height:10px; border-radius:50%; background: rgba(255,255,255,0.06); cursor:pointer; }
+.dot.active { background: linear-gradient(90deg, var(--accent-blue), var(--accent-violet)); box-shadow: 0 8px 24px rgba(14,165,255,0.12); }
+
+/* accordion */
+.accordion { border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.03); background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); }
+.acc-row { display:flex; justify-content:space-between; padding:14px; border-bottom:1px solid rgba(255,255,255,0.02); cursor:pointer; }
+.acc-body { display:none; padding:12px 14px; color:var(--muted); }
+
+/* admissions */
+.admissions { margin-top:28px; padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); box-shadow: 0 18px 60px rgba(2,6,23,0.6); background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.008)); max-width: 980px; margin-left:auto; margin-right:auto; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width:820px){ .form-grid{ grid-template-columns:1fr } }
+label{ display:block; font-size:13px; margin-bottom:6px; color:var(--muted) }
+input, select, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); background: rgba(255,255,255,0.015); color:var(--text); outline:none; }
+textarea{ min-height:120px; resize:vertical }
+
+/* modal */
+.modal { position:fixed; inset:0; display:grid; place-items:center; background: rgba(2,6,23,0.6); z-index:80; opacity:0; pointer-events:none; transition: opacity .22s ease; }
+.modal.show { opacity:1; pointer-events:auto; }
+.modal .card { width:min(1000px,94%); border-radius:12px; overflow:hidden; padding:12px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); }
+
+/* scroll to top */
+#topBtn { position:fixed; right:18px; bottom:18px; width:48px; height:48px; border-radius:10px; display:grid; place-items:center; color:#02102b; font-weight:800; cursor:pointer; z-index:60; background: linear-gradient(90deg, var(--accent-blue), var(--accent-blue-strong)); box-shadow: 0 18px 40px rgba(2,6,23,0.6); opacity:0; pointer-events:none; transition: opacity .22s ease; }
+
+/* footer */
+.footer { margin-top:48px; padding:30px 18px; border-top: 1px solid rgba(255,255,255,0.02); color:var(--muted); background: transparent; }
+.footer .cols{ display:flex; gap:20px; justify-content:space-between; max-width:var(--maxW); margin:0 auto; flex-wrap:wrap; }
+.footer .col{ flex:1; min-width:180px }
+
+/* utilities */
+.center { text-align:center; }
+.mb-12 { margin-bottom:12px; }
+.muted { color:var(--muted); }
+
+/* subtle entrance animations */
+.fade-up { opacity:0; transform: translateY(8px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.fade-up.in { opacity:1; transform: translateY(0); }
+
+/* reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* small accessibility helpers for keyboard nav */
+:focus { outline: none; }
+.keyboard-nav a:focus, .keyboard-nav button:focus { outline: 3px solid rgba(255,255,255,0.06); outline-offset:3px; border-radius:8px; }
+
+/* end of main styles */
+</style>
+
+</head>
+<body>
+
+<!-- PRELOADER -->
+<div id="preloader" style="position:fixed;inset:0;display:grid;place-items:center;background:var(--bg-900);z-index:120">
+  <div style="text-align:center">
+    <div style="width:86px;height:86px;border-radius:999px;background:linear-gradient(90deg,var(--accent-blue),var(--accent-violet));margin:0 auto 12px;box-shadow:0 20px 60px rgba(14,165,255,0.06,0.12);"></div>
+    <div style="font-weight:700;color:var(--text)">Genuine Minds — preparing experience</div>
+  </div>
+</div>
+
+<!-- VIDEO BACKGROUND -->
+<video id="bg" autoplay muted loop playsinline webkit-playsinline poster="campus.jpg">
+  <source src="bg.mp4" type="video/mp4">
+  <!-- fallback -->
+</video>
+<div class="bg-tint" aria-hidden="true"></div>
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<!-- HEADER -->
+<header class="header" role="banner" aria-label="Site header">
+  <div class="brand">
+    <div class="logo" aria-hidden="false">
+      <img src="campus.jpg" alt="GENUINE MINDS logo (campus)">
+    </div>
+    <div style="font-weight:800;color:var(--text);font-size:15px">GENUINE MINDS</div>
+  </div>
+
+  <nav class="nav" role="navigation" aria-label="Main nav">
+    <a href="about.html">About</a>
+    <a href="labs.html">Labs</a>
+    <a href="campus.html">Campus</a>
+    <a href="fees.html">Pay fees</a>
+    <a href="teachers.html">Teachers→</a>
+  </nav>
+
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="apply-btn" id="applyTop">
+      <span class="neon" aria-hidden="true"></span>
+      <a href=apply.html> Apply Now </a>
+    </button>
+    <button class="hb" id="hb" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero container" aria-label="Hero section">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Premium • Futuristic • Calm</div>
+      <h1 class="hero-title">A Future-Ready Campus For Curious Minds</h1>
+      <p class="hero-sub">SchoolDynamics combines premium learning spaces, research-grade labs, and a calm environment to cultivate creativity, resilience, and critical thinking. Immerse yourself in our campus — scroll through the immersive sections or start the virtual tour.</p>
+
+      <div class="hero-buttons">
+        <button class="apply-btn" id="applyHero"><span class="neon" aria-hidden="true"></span> <a href=apply.html>Apply Now </a> </button>
+        <button class="btn-ghost" id="startTour"> <a href=tour.html > Virtual Tour </a> </button>
+        <div class="search" role="search" aria-label="Search labs or events" style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)">
+          <svg width="14" height="14" viewBox="0 0 24 24" style="opacity:.7"><path d="M21 21l-4.35-4.35" stroke="rgba(255,255,255,0.7)" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+          <input placeholder="Search labs or events..." aria-label="search" style="border:0;background:transparent;color:var(--text);outline:none;width:180px">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <div class="stat-chip"><div style="font-size:18px">2700+</div><div style="font-size:12px;color:var(--muted)">Students</div></div>
+        <div class="stat-chip" style="background: linear-gradient(90deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008))"><div style="font-size:18px">35</div><div style="font-size:12px;color:var(--muted)">Labs</div></div>
+        <div class="stat-chip" style="background: linear-gradient(90deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008))"><div style="font-size:18px">97+</div><div style="font-size:12px;color:var(--muted)">Years</div></div>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-hidden="false">
+      <img src="campus.jpg" alt="Campus main">
+      <h3>Open Day — Jan 15, 2026</h3>
+      <p>Guided tours, workshops, and a demo of our maker spaces. Spaces limited.</p>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="apply-btn" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">Reserve Slot</button>
+        <button class="btn-ghost" id="watchVideo">Watch Intro</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="about" class="features container" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle" class="center">Why GENUINE MINDS SCHOOL</h2>
+    <p class="center muted mb-12">A premium, dark-futuristic learning environment where design, curriculum, and wellbeing intersect.</p>
+
+    <div class="feature-grid fade-up" id="featuresGrid">
+      <div class="feature">
+        <h4>Project-based Learning</h4>
+        <p>Hands-on projects and studio-based curriculum connecting ideas to real-world outcomes.</p>
+      </div>
+      <div class="feature">
+        <h4>Research Labs</h4>
+        <p>STEM, bio, electronics, and media labs designed for rigorous, safe exploration.</p>
+      </div>
+      <div class="feature">
+        <h4>Wellbeing & Design</h4>
+        <p>Mindfulness, movement, and supportive spaces integrated into daily learning.</p>
+      </div>
+      <div class="feature">
+        <h4>Global Exchange</h4>
+        <p>Partner programs and short international residencies for cross-cultural learning.</p>
+      </div>
+      <div class="feature">
+        <h4>Facilities</h4>
+        <p>Media studios, maker spaces, library, sports and integrated outdoor classrooms.</p>
+      </div>
+      <div class="feature">
+        <h4>Alumni Network</h4>
+        <p>Mentorship, internships, and industry connections to accelerate student outcomes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABS & CAMPUS CARDS -->
+  <section id="labs" class="cards container" aria-labelledby="labsTitle">
+    <div class="card">
+      <div class="media"><img src="physics.jpg" alt="Physics lab"></div>
+      <div class="meta" style="padding:14px"><h5>Physics Lab</h5><p class="muted">Optics suites, sensors, and experimental bays for real research.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="media"><img src="chemistry.jpg" alt="Chemistry lab"></div>
+      <div class="meta" style="padding:14px"><h5>Chemistry & Materials</h5><p class="muted">State-of-the-art equipment for materials work and demonstrations.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="media"><img src="biology.jpg" alt="Biology lab"></div>
+      <div class="meta" style="padding:14px"><h5>Biology & Life Sciences</h5><p class="muted">Microscopy, small wet labs and bioinformatics workstations.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="media"><img src="library.jpg" alt="Library"></div>
+      <div class="meta" style="padding:14px"><h5>Digital Library</h5><p class="muted">High-resolution archives, collaborative pods, and media production.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="media"><img src="campus5.jpg" alt="Maker Space"></div>
+      <div class="meta" style="padding:14px"><h5>Maker Space</h5><p class="muted">3D printers, CNC, and electronics bays for prototyping.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="media"><img src="campus3.jpg" alt="Outdoor spaces"></div>
+      <div class="meta" style="padding:14px"><h5>Indoor Labs & Sports</h5><p class="muted">Green roofs, outdoor science labs and wellness zones.</p></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="campus" class="gallery container" aria-label="Campus showcase">
+    <h2 class="center">Campus Showcase</h2>
+    <p class="center muted">Architecture, green spaces and learning studios — a curated visual journey.</p>
+
+    <div class="gallery-grid" style="margin-top:18px">
+      <div class="big"><img src="campus5.jpg" alt="campus vista"></div>
+      <div class="small-grid">
+        <div><img src="activity1.jpg" alt="activity"></div>
+        <div><img src="activity2.jpg" alt="activity2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENTS & TIMELINE -->
+  <section id="events" class="timeline container" aria-label="Events and timeline">
+    <div class="panel">
+      <h4>Recent Events</h4>
+      <p class="muted">Highlights from competitions, exhibitions and exchange programs.</p>
+      <div style="margin-top:12px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <img src="event1.jpg" alt="event1" style="width:120px;height:80px;object-fit:cover;border-radius:8px">
+          <div>
+            <strong>Nature Care</strong>
+            <div class="muted">Students planting, nature's more important than technology</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px">
+          <img src="event2.jpg" alt="event2" style="width:120px;height:80px;object-fit:cover;border-radius:8px">
+          <div>
+            <strong>Arts & Film Week</strong>
+            <div class="muted">Student films and installations exhibited to parents and community.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4>Milestones</h4>
+      <p class="muted">From our foundation to present-day expansions.</p>
+      <ul style="margin-top:12px;color:var(--muted)">
+        <li><strong>1984</strong> — Foundation</li>
+        <li><strong>1996</strong> — Robotics mentorship program</li>
+        <li><strong>2008</strong> — International exchange</li>
+        <li><strong>2019</strong> — Sustainability program</li>
+        <li><strong>2024</strong> — AI & STEM wing inauguration</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials container">
+    <h2 class="center">Voices from the Community</h2>
+    <p class="center muted">Parents and students share short reflections.</p>
+
+    <div class="test-wrap" style="margin-top:18px">
+      <div class="slides" id="slides">
+        <div class="slide">
+          <div class="face"><img src="testimonial1.jpg" alt="testimonial1"></div>
+          <div><strong>Rina K.</strong><p class="muted">"Thoughtful pedagogy and calm, creative spaces."</p></div>
+        </div>
+
+        <div class="slide">
+          <div class="face"><img src="testimonial2.jpg" alt="testimonial2"></div>
+          <div><strong>Aryan M.</strong><p class="muted">"Maker spaces and robotics labs transformed my learning."</p></div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;text-align:center">
+        <span class="dot active" data-i="0"></span>
+        <span class="dot" data-i="1"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq container">
+    <h2 class="center">FAQ</h2>
+    <p class="center muted">Quick answers to common questions.</p>
+
+    <div class="accordion" style="margin-top:14px">
+      <div class="acc-row">What is the admission timeline?<div class="muted">+</div></div>
+      <div class="acc-body">Applications open in November; interviews in December; results in January.</div>
+
+      <div class="acc-row">Are scholarships available?<div class="muted">+</div></div>
+      <div class="acc-body">Yes: merit- and need-based awards are offered following selection.</div>
+
+      <div class="acc-row">Can I visit the campus?<div class="muted">+</div></div>
+      <div class="acc-body">Open days are announced on the events page. Private tours are by appointment.</div>
+    </div>
+  </section>
+
+  <!-- BIG STATS -->
+  <section class="container center" style="margin-top:36px">
+    <div class="big-stats" style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+      <div class="stat"><strong class="num" data-target="2700">0</strong><div class="muted">Students</div></div>
+      <div class="stat"><strong class="num" data-target="177">0</strong><div class="muted">Teachers</div></div>
+      <div class="stat"><strong class="num" data-target="35">0</strong><div class="muted">Labs</div></div>
+      <div class="stat"><strong class="num" data-target="97">0</strong><div class="muted">Years</div></div>
+    </div>
+  </section>
+
+  <!-- ADMISSIONS FORM -->
+  <section id="admissions" class="admissions" aria-labelledby="admissionsHeading">
+    <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1;min-width:300px">
+        <h2 id="admissionsHeading">Admissions</h2>
+        <p class="muted">Apply for the next intake. Fill the form and our admissions team will contact you.</p>
+        <ul style="color:var(--muted);margin-top:12px">
+          <li>Early applications reviewed faster</li>
+          <li>Scholarships available</li>
+          <li>Campus tours by appointment</li>
+        </ul>
+      </div>
+
+      <form id="apply" style="flex:1;min-width:300px">
+        <div class="form-grid">
+          <div>
+            <label for="firstname">First name</label>
+            <input id="firstname" name="firstname" required>
+          </div>
+          <div>
+            <label for="lastname">Last name</label>
+            <input id="lastname" name="lastname" required>
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required>
+          </div>
+          <div>
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" required>
+          </div>
+          <div style="grid-column:1 / -1">
+            <label for="program">Interested Program</label>
+            <select id="program" name="program">
+              <option>STEM & Robotics</option>
+              <option>Arts & Culture</option>
+              <option>Sports & Wellbeing</option>
+              <option>Exchange</option>
+            </select>
+          </div>
+          <div style="grid-column:1 / -1">
+            <label for="notes">Tell us about the student</label>
+            <textarea id="notes" name="notes"></textarea>
+          </div>
+        </div>
+
+        <div class="submit-row" style="margin-top:12px;display:flex;gap:12px;align-items:center">
+          <button type="submit" class="apply-btn">Submit Application</button>
+          <button type="button" class="btn-ghost" id="downloadBtn">Download PDF</button>
+          <div style="margin-left:auto;color:var(--muted);font-size:13px">or email admissions@schooldynamics.edu</div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="cols container">
+      <div class="col">
+        <strong style="color:var(--text)">SchoolDynamics</strong>
+        <div class="muted">123 Knowledge Lane, Moga • +91 12345 67890</div>
+      </div>
+      <div class="col">
+        <strong style="color:var(--text)">Site</strong>
+        <div class="muted"><a href="about.html">About</a> • <a href="programs.html">Programs</a> • <a href="campus.html">Campus</a></div>
+      </div>
+      <div class="col">
+        <strong style="color:var(--text)">Connect</strong>
+        <div class="muted">YouTube • Instagram • Facebook</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:18px;color:var(--muted)">© <span id="yr"></span> SchoolDynamics. All rights reserved.</div>
+  </footer>
+</main>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="card">
+    <button id="modalClose" style="float:right;background:none;border:0;padding:8px;cursor:pointer;color:var(--text)">✕</button>
+    <img id="modalImg" src="" alt="Large view" style="width:100%;display:block;border-radius:6px">
+  </div>
+</div>
+
+<!-- TOP BUTTON -->
+<div id="topBtn" aria-hidden="true">↑</div>
+
+<script>
+/* ======================
+   Interactivity & JS
+   - Smooth animations
+   - Accessible focus handling
+   - Counters, sliders, modal, accordions
+   ====================== */
+
+/* helpers */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from((r||document).querySelectorAll(s));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+/* Preloader hide + set year */
+window.addEventListener('load', ()=> {
+  const pre = document.getElementById('preloader');
+  if(pre) pre.style.display = 'none';
+  const yr = document.getElementById('yr');
+  if(yr) yr.textContent = new Date().getFullYear();
+
+  // entrance fade ups
+  setTimeout(()=> $$('.fade-up').forEach(el=> el.classList.add('in')), 120);
+});
+
+/* Responsive nav toggle */
+$('#hb')?.addEventListener('click', ()=> {
+  const nav = document.querySelector('.nav');
+  if(!nav) return;
+  nav.style.display = nav.style.display === 'flex' ? '' : 'flex';
+});
+
+/* Modal viewer for cards: open large image */
+$$('.card').forEach(card=>{
+  card.addEventListener('click', (e)=>{
+    // avoid clicking meta area (if desired)
+    const img = card.querySelector('img');
+    if(!img) return;
+    $('#modalImg').src = img.src;
+    document.getElementById('modal').classList.add('show');
+  });
+});
+$('#modalClose')?.addEventListener('click', ()=> document.getElementById('modal').classList.remove('show'));
+document.addEventListener('keydown', e=> { if(e.key==='Escape') document.getElementById('modal').classList.remove('show') });
+
+/* Testimonials slider */
+let slideIdx = 0;
+const slides = $('#slides');
+const dots = $$('.dot');
+function showSlide(n){
+  if(!slides) return;
+  const children = slides.children.length;
+  slideIdx = ((n % children) + children) % children;
+  slides.style.transform = `translateX(${-slideIdx * 100}%)`;
+  dots.forEach(d => d.classList.remove('active'));
+  dots[slideIdx]?.classList.add('active');
+}
+dots.forEach((d,i)=> d.addEventListener('click', ()=> showSlide(i)));
+let slideTimer = setInterval(()=> showSlide(slideIdx+1), 7000);
+slides?.addEventListener('mouseenter', ()=> clearInterval(slideTimer));
+slides?.addEventListener('mouseleave', ()=> slideTimer = setInterval(()=> showSlide(slideIdx+1), 7000));
+
+/* FAQ accordion */
+$$('.acc-row').forEach(r => {
+  r.addEventListener('click', ()=>{
+    const body = r.nextElementSibling;
+    if(!body) return;
+    const isOpen = body.style.display === 'block';
+    // close all
+    $$(' .acc-body').forEach(b => b.style.display = 'none');
+    if(!isOpen) body.style.display = 'block';
+  });
+});
+
+/* Counters animate when visible */
+let countersRun = false;
+function runCounters(){
+  if(countersRun) return;
+  const el = document.querySelector('.big-stats');
+  if(!el) return;
+  const rect = el.getBoundingClientRect();
+  if(rect.top < window.innerHeight - 80){
+    $$('strong.num').forEach(el => {
+      const t = Number(el.dataset.target) || 0;
+      const dur = 1400;
+      const start = performance.now();
+      (function tick(now){
+        const p = Math.min((now - start)/dur,1);
+        el.textContent = Math.floor(p * t);
+        if(p < 1) requestAnimationFrame(tick);
+      })(performance.now());
+    });
+    countersRun = true;
+  }
+}
+window.addEventListener('scroll', runCounters); runCounters();
+
+/* Admissions form - demo submit */
+$('#apply')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = $('#apply .apply-btn') || $('#apply .cta') || e.target.querySelector('button[type="submit"]');
+  if(btn){ btn.disabled = true; btn.textContent = 'Submitting...'; }
+  if(!$('#firstname').value.trim() || !$('#email').value.trim()){
+    alert('Please fill required fields: first name and email.');
+    if(btn){ btn.disabled = false; btn.textContent = 'Submit Application'; }
+    return;
+  }
+  setTimeout(()=> {
+    alert('Application submitted (demo). Admissions will contact you.');
+    $('#apply').reset();
+    if(btn){ btn.disabled = false; btn.textContent = 'Submit Application'; }
+  },900);
+});
+
+/* Download placeholder */
+$('#downloadBtn')?.addEventListener('click', ()=> {
+  alert('Download placeholder: add application.pdf to the site folder and link it to this button.');
+});
+
+/* scroll to top button */
+const topBtn = document.getElementById('topBtn');
+window.addEventListener('scroll', ()=> {
+  if(window.scrollY > 520){ topBtn.style.opacity = '1'; topBtn.style.pointerEvents = 'auto'; }
+  else { topBtn.style.opacity = '0'; topBtn.style.pointerEvents = 'none'; }
+});
+topBtn?.addEventListener('click', ()=> window.scrollTo({top:0,behavior:'smooth'}));
+
+/* ambient canvas: soft blobs */
+(function(){
+  const canvas = document.getElementById('ambient');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+  window.addEventListener('resize', ()=> { w = canvas.width = innerWidth; h = canvas.height = innerHeight; });
+
+  const blobs = [];
+  for(let i=0;i<6;i++){
+    blobs.push({
+      x: Math.random()*w, y: Math.random()*h, r: Math.random()*220+120,
+      vx:(Math.random()-0.5)*0.25, vy:(Math.random()-0.5)*0.25,
+      hue: 200 + i*12, alpha: 0.06 + Math.random()*0.06
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    blobs.forEach(b=>{
+      b.x += b.vx; b.y += b.vy;
+      if(b.x < -b.r) b.x = w + b.r;
+      if(b.x > w + b.r) b.x = -b.r;
+      if(b.y < -b.r) b.y = h + b.r;
+      if(b.y > h + b.r) b.y = -b.r;
+      const g = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+      g.addColorStop(0, `hsla(${b.hue},80%,70%,${b.alpha})`);
+      g.addColorStop(0.6, `hsla(${b.hue},70%,85%,${b.alpha*0.45})`);
+      g.addColorStop(1, `hsla(${b.hue},60%,90%,0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(b.x-b.r, b.y-b.r, b.r*2, b.r*2);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* parallax for hero image */
+(function(){
+  const heroBig = document.querySelector('.hero-card img');
+  window.addEventListener('scroll', ()=> {
+    if(!heroBig) return;
+    const v = clamp(window.scrollY / 1200, 0, 0.06);
+    heroBig.style.transform = `translateY(${v*30}px) scale(${1 - v*0.01})`;
+  });
+})();
+
+/* keyboard nav detection for accessibility outlines */
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Tab') document.body.classList.add('keyboard-nav');
+});
+document.addEventListener('mousedown', ()=> document.body.classList.remove('keyboard-nav'));
+
+/* smooth anchor scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const href = a.getAttribute('href');
+    if(!href || href === '#') return;
+    const target = document.querySelector(href);
+    if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth',block:'start'}); }
+  });
+});
+
+/* header shrink on scroll */
+(function(){
+  const header = document.querySelector('.header');
+  const threshold = 80;
+  window.addEventListener('scroll', ()=>{
+    if(window.scrollY > threshold) header.classList.add('compact');
+    else header.classList.remove('compact');
+  });
+})();
+
+/* basic client-side image fallback safety */
+window.addEventListener('error', (e)=>{
+  const t = e.target;
+  if(t && t.tagName === 'IMG'){ t.style.opacity = '.6'; }
+}, true);
+
+</script>
+
+<!-- Optional utility CSS block (expandable) -->
+<style>
+/* Small extra utility classes you can copy/extend */
+.u-hidden{display:none}
+.u-flex{display:flex}
+.u-center{justify-content:center;align-items:center}
+.mt-6{margin-top:6px} .mt-12{margin-top:12px} .mt-18{margin-top:18px}
+.p-8{padding:8px} .p-12{padding:12px} .p-18{padding:18px}
+.text-sm{font-size:13px} .text-muted{color:var(--muted)}
+</style>
+
+</body>
+</html>
